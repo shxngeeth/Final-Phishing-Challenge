@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            color: #E5E7EB;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Center specific screens on larger screens */
+        @media (min-width: 1024px) {
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .game-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+            }
+
+            #home-screen, #level-select-screen {
+                margin: auto;
+            }
+
+            #game-screen, #end-screen {
+                margin: 0;
+                align-self: flex-start;
+                padding-top: 2rem;
+            }
+        }
+
+        /* Enhanced background effects */
+        .bg-pattern {
+            background-image: radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                              radial-gradient(circle at 75% 75%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .active-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Enhanced cards */
+        .ui-card {
+            background: linear-gradient(145deg, rgba(31, 41, 55, 0.8), rgba(17, 24, 39, 0.9));
+            border-radius: 2rem;
+            padding: 3rem;
+            max-width: 700px;
+            width: 100%;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4),
+                        0 0 0 1px rgba(255, 255, 255, 0.05),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ui-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+        }
+
+        /* Enhanced buttons */
+        .button {
+            padding: 1rem 2.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: none;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease-in-out;
+        }
+
+        .button:hover::before {
+            left: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .button-primary:hover {
+            background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 100%);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.6), 0 10px 10px -5px rgba(99, 102, 241, 0.3);
+        }
+
+        .button-secondary {
+            background: linear-gradient(135deg, rgba(55, 65, 81, 0.8), rgba(31, 41, 55, 0.8));
+            border: 1px solid rgba(156, 163, 175, 0.2);
+            color: #E5E7EB;
+        }
+
+        .button-secondary:hover {
+            background: linear-gradient(135deg, rgba(75, 85, 99, 0.9), rgba(55, 65, 81, 0.9));
+            border-color: rgba(156, 163, 175, 0.3);
+        }
+
+        /* Level selection enhancements */
+        .level-card {
+            background: linear-gradient(145deg, rgba(31, 41, 55, 0.6), rgba(17, 24, 39, 0.8));
+            border-radius: 1.5rem;
+            padding: 2rem;
+            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .level-card:hover::before {
+            opacity: 1;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Game board improvements */
+        .game-board {
+            width: 100%;
+            max-width: 900px;
+            min-height: 500px;
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.9), rgba(31, 41, 55, 0.8));
+            border-radius: 2rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Enhanced content card */
+        .content-card {
+            width: 85%;
+            max-width: 450px;
+            min-height: 320px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            color: #1f2937;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: grab;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .content-card:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+
+        /* Enhanced drop zones */
+        .drop-zone {
+            width: 42%;
+            height: 220px;
+            border-radius: 1.5rem;
+            border: 3px dashed rgba(156, 163, 175, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #D1D5DB;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .drop-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .drop-zone.safe::before {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1));
+        }
+
+        .drop-zone.threat::before {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(248, 113, 113, 0.1));
+        }
+
+        .drop-zone.hover {
+            transform: scale(1.05);
+            border-color: #60A5FA;
+            box-shadow: 0 0 30px rgba(96, 165, 250, 0.4);
+        }
+
+        .drop-zone.hover::before {
+            opacity: 1;
+        }
+
+        /* Enhanced stats bar */
+        .stats-container {
+            background: rgba(31, 41, 55, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stat-item {
+            background: rgba(55, 65, 81, 0.8);
+            border-radius: 1rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            color: #E5E7EB;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            min-width: 120px;
+            text-align: center;
+        }
+
+        /* Enhanced timer */
+        .timer-container {
+            width: 200px;
+            height: 1.5rem;
+            background: rgba(55, 65, 81, 0.8);
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10B981, #059669);
+            border-radius: 9999px;
+            transition: width 1s linear, background 0.5s ease;
+        }
+
+        .timer-fill.danger {
+            background: linear-gradient(90deg, #EF4444, #DC2626);
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            font-size: 0.875rem;
+        }
+
+        /* Enhanced modal */
+        .modal-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .alert-box {
+            background: linear-gradient(145deg, rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.95));
+            backdrop-filter: blur(20px);
+            color: white;
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            z-index: 60;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .alert-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(75, 85, 99, 0.5);
+            border: none;
+            color: #E5E7EB;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .alert-close:hover {
+            background: rgba(239, 68, 68, 0.8);
+            transform: scale(1.1);
+        }
+
+        /* Enhanced hints section */
+        .hints-section {
+            background: linear-gradient(145deg, rgba(55, 65, 81, 0.8), rgba(75, 85, 99, 0.6));
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: left;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .hint-flag {
+            background: linear-gradient(135deg, #FCD34D, #F59E0B);
+            color: #1f2937;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 5px rgba(252, 211, 77, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(252, 211, 77, 0.8);
+            }
+        }
+
+        /* Enhanced feedback */
+        .answer-feedback {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            z-index: 20;
+            display: none;
+            opacity: 0;
+            animation: feedbackPop 0.8s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes feedbackPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .answer-feedback.correct {
+            color: #10B981;
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        .answer-feedback.incorrect {
+            color: #EF4444;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Responsive improvements */
+        @media (max-width: 768px) {
+            .ui-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .stats-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .drop-zones-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .drop-zone {
+                width: 80%;
+                height: 150px;
+            }
+
+            .content-card {
+                width: 95%;
+                min-height: 280px;
+            }
+
+            .button {
+                padding: 0.875rem 2rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Additional animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .animate-pulse-glow {
+            animation: pulse-glow 0.6s ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(99, 102, 241, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(99, 102, 241, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(99, 102, 241, 0.4); }
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+<div class="game-container w-full max-w-4xl">
+    <div id="home-screen" class="screen active-screen w-full ui-card animate-fade-in">
+        <div class="relative">
+            <div class="relative mb-8">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-32 h-32 text-emerald-400 mx-auto drop-shadow-2xl" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L4 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-8-3zm-1.29 15.29c-.19.19-.44.29-.71.29s-.51-.1-.71-.29l-3.5-3.5c-.39-.39-.39-1.02 0-1.41s1.02-.39 1.41 0L10 13.59l4.59-4.59c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-5.29 5.29z"/>
+                </svg>
+                <div class="absolute -inset-2 bg-gradient-to-r from-emerald-400/20 to-blue-400/20 blur-xl rounded-full animate-pulse"></div>
+            </div>
+
+            <h1 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-500 to-emerald-400 mb-6 leading-tight">
+                Phishing Challenge
+            </h1>
+            <p class="text-xl text-gray-300 mb-8 font-light leading-relaxed max-w-2xl mx-auto">
+                Test your cybersecurity skills in this interactive challenge. Can you distinguish legitimate communications from sophisticated phishing attempts?
+            </p>
+            <button id="start-game-button" class="button button-primary text-lg">
+                Begin Challenge
+            </button>
+        </div>
+    </div>
+
+    <div id="level-select-screen" class="screen w-full ui-card animate-fade-in">
+        <h2 class="text-4xl font-bold text-white mb-8">Select Difficulty</h2>
+        <p class="text-gray-300 mb-8">Choose your challenge level based on your experience</p>
+
+        <div class="grid gap-6 w-full max-w-2xl">
+            <div class="level-card" data-level="level1">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-white">Beginner</h3>
+                        <div class="flex">
+                            <div class="w-3 h-3 bg-green-400 rounded-full mr-1"></div>
+                            <div class="w-3 h-3 bg-gray-400 rounded-full mr-1"></div>
+                            <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-4">Basic phishing scenarios with obvious red flags</p>
+                    <p class="text-sm text-blue-300">Perfect for beginners learning the fundamentals</p>
+                </div>
+            </div>
+
+            <div class="level-card" data-level="level2">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-white">Intermediate</h3>
+                        <div class="flex">
+                            <div class="w-3 h-3 bg-yellow-400 rounded-full mr-1"></div>
+                            <div class="w-3 h-3 bg-yellow-400 rounded-full mr-1"></div>
+                            <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-4">More sophisticated attacks requiring careful analysis</p>
+                    <p class="text-sm text-yellow-300">For those with some security awareness</p>
+                </div>
+            </div>
+
+            <div class="level-card" data-level="level3">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-white">Expert</h3>
+                        <div class="flex">
+                            <div class="w-3 h-3 bg-red-400 rounded-full mr-1"></div>
+                            <div class="w-3 h-3 bg-red-400 rounded-full mr-1"></div>
+                            <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-4">Advanced social engineering and spear phishing</p>
+                    <p class="text-sm text-red-300">For cybersecurity professionals and experts</p>
+                </div>
+            </div>
+        </div>
+
+        <button id="back-to-home-from-levels-button" class="button button-secondary mt-8">Back to Home</button>
+    </div>
+
+    <div id="game-screen" class="screen w-full animate-fade-in">
+        <div class="stats-container w-full mb-8">
+            <div class="stat-item">Score: <span id="score" class="text-blue-300 font-bold">0</span></div>
+            <div class="stat-item">Streak: <span id="streak" class="text-purple-300 font-bold">0</span></div>
+            <div class="timer-container">
+                <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
+                <span id="timer-text" class="timer-text"></span>
+            </div>
+            <div class="stat-item">Round: <span id="round" class="text-emerald-300 font-bold">0</span> / <span id="total-rounds">0</span></div>
+            <div class="stat-item">Hints: <span id="hints-remaining" class="text-yellow-300 font-bold">3</span></div>
+        </div>
+
+        <div id="game-board" class="game-board">
+            <div id="content-card" class="content-card" draggable="true">
+                <div id="card-content" class="text-left">
+                    <div id="card-type" class="text-xs uppercase text-gray-500 font-bold mb-3 tracking-wider"></div>
+                    <h2 id="card-subject" class="text-2xl font-bold mb-3 text-gray-900"></h2>
+                    <div id="card-sender" class="text-sm text-gray-600 mb-4 font-medium"></div>
+                    <div id="card-body" class="text-sm space-y-3 leading-relaxed"></div>
+                </div>
+            </div>
+
+            <div class="drop-zones-container flex justify-center gap-8 w-full">
+                <div id="drop-zone-safe" class="drop-zone safe">
+                    <svg class="w-12 h-12 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>Legitimate</span>
+                </div>
+                <div id="drop-zone-threat" class="drop-zone threat">
+                    <svg class="w-12 h-12 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>Phishing</span>
+                </div>
+            </div>
+
+            <div id="feedback-safe" class="answer-feedback" style="top: 30%;"></div>
+            <div id="feedback-threat" class="answer-feedback" style="top: 30%;"></div>
+        </div>
+
+        <div class="flex gap-4 mt-8 justify-center">
+            <button id="hint-button" class="button button-secondary">💡 Get Hint</button>
+            <button id="back-to-levels-button" class="button button-secondary">← Back to Levels</button>
+        </div>
+    </div>
+
+    <div id="end-screen" class="screen w-full ui-card animate-fade-in space-y-6">
+        <div class="text-center">
+            <div id="end-icon" class="w-24 h-24 mx-auto mb-6"></div>
+            <h2 id="end-title" class="text-4xl font-bold text-white mb-4"></h2>
+            <p id="end-message" class="text-lg text-gray-300 leading-relaxed max-w-2xl mx-auto"></p>
+            <div id="final-stats" class="mt-8 p-6 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-2xl border border-blue-500/20">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div>
+                        <div class="text-3xl font-bold text-blue-300" id="final-score">0</div>
+                        <div class="text-sm text-gray-400">Final Score</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-purple-300" id="final-accuracy">0%</div>
+                        <div class="text-sm text-gray-400">Accuracy</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-emerald-300" id="max-streak">0</div>
+                        <div class="text-sm text-gray-400">Best Streak</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button id="restart-button" class="button button-primary">🔄 Try Again</button>
+            <button id="end-back-to-levels-button" class="button button-secondary">📚 Choose Level</button>
+            <button id="back-to-home-from-end-button" class="button button-secondary">🏠 Home</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Game state variables
+        let score = 0;
+        let currentRound = 0;
+        let totalRounds = 0;
+        let currentLevelScenarios = [];
+        let currentStreak = 0;
+        let maxStreak = 0;
+        let correctAnswers = 0;
+        let hintsRemaining = 3;
+        let timerInterval;
+        let timeLeft = 0;
+        let answerLocked = false; // stops one round being answered twice
+        const timeLimit = 30; // seconds
+
+        // Security red flags
+        const redFlags = [
+            "Creates urgent pressure with threatening language like 'immediate action required' or 'account will be closed'",
+            "Requests sensitive personal information like passwords, SSN, or credit card details via email",
+            "Contains suspicious links that don't match the claimed sender's official domain",
+            "Makes unrealistic promises or offers that seem 'too good to be true'",
+            "Contains obvious spelling errors, grammar mistakes, or unprofessional formatting",
+            "Sender's email address doesn't match the organization's official domain name",
+            "Uses generic greetings like 'Dear Customer' instead of your actual name",
+            "Unexpected requests for money transfers or urgent financial actions",
+            "Unsolicited text messages from unknown numbers requesting personal information",
+            "Phone calls requesting immediate disclosure of sensitive personal or financial data"
+        ];
+
+        // Scenarios by level
+        const levelScenarios = {
+            level1: [
+                {
+                    type: "Email",
+                    subject: "URGENT: Your Account Will Be Closed Today!",
+                    sender: "security@bank-alerts.net",
+                    body: "Dear Valued Customer,<br><br>We have detected suspicious activity on your account. Your account will be permanently closed within 24 hours unless you verify your information immediately.<br><br>Click here to secure your account: <a href='#' class='text-blue-600 underline'>https://secure-bank-verify.co/login</a><br><br>Failure to act will result in permanent account closure and loss of funds.<br><br>Bank Security Department",
+                    isThreat: true,
+                    explanation: "This is a classic phishing scam using fear tactics. Real banks never threaten immediate account closure via email, and the domain 'bank-alerts.net' is suspicious. The urgent language and generic greeting are major red flags.",
+                    redFlagsInEmail: [0, 1, 2, 5, 6]
+                },
+                {
+                    type: "Email",
+                    subject: "Your Netflix receipt for September 2024",
+                    sender: "billing@netflix.com",
+                    body: "Hi Sarah,<br><br>Thanks for being a Netflix member. Here's a summary of your account activity:<br><br><strong>Plan:</strong> Standard (2 screens)<br><strong>Amount:</strong> $15.49<br><strong>Payment method:</strong> •••• •••• •••• 1234<br><br>If you have questions about your membership, visit our Help Center.<br><br>The Netflix Team",
+                    isThreat: false,
+                    explanation: "This is a legitimate billing notification. It comes from the official Netflix domain, uses a personalized greeting, and provides standard account information without requesting any sensitive data or urgent action.",
+                    redFlagsInEmail: []
+                },
+                {
+                    type: "Email",
+                    subject: "Congratulations! You've Won $50,000!!!",
+                    sender: "winner-notifications@mega-lottery.biz",
+                    body: "CONGRATULATIONS!!! You have been selected as the GRAND PRIZE WINNER of our international lottery! You have won $50,000 USD!<br><br>To claim your prize, please reply with:<br>• Full Name<br>• Address<br>• Phone Number<br>• Date of Birth<br><br>CLAIM YOUR PRIZE NOW before it expires in 48 hours!<br><br>International Lottery Commission",
+                    isThreat: true,
+                    explanation: "This is a classic lottery scam. You cannot win a lottery you didn't enter. The excessive use of capital letters, urgent deadline, and request for personal information are clear indicators of fraud.",
+                    redFlagsInEmail: [0, 1, 3, 4, 5]
+                }
+            ],
+            level2: [
+                {
+                    type: "Email",
+                    subject: "Apple ID suspended - Verify to restore access",
+                    sender: "no-reply@apple-security.org",
+                    body: "Your Apple ID has been temporarily suspended due to unusual sign-in activity from an unrecognized device.<br><br>To restore access to your account, please verify your identity within 72 hours. Click the link below to begin the verification process:<br><br><a href='#' class='text-blue-600 underline'>Verify Apple ID → https://appleid-secure.net/verify</a><br><br>If you don't recognize this activity, your account may be compromised.<br><br>Apple Security Team",
+                    isThreat: true,
+                    explanation: "This is a sophisticated phishing attempt. While it looks professional, the sender domain 'apple-security.org' is fake (Apple uses @apple.com). The link leads to 'appleid-secure.net' rather than Apple's official domain.",
+                    redFlagsInEmail: [0, 2, 5]
+                },
+                {
+                    type: "Email",
+                    subject: "Quick approval needed - Invoice #INV-2024-0923",
+                    sender: "mike.johnson@companyinc.com",
+                    body: "Hi Sarah,<br><br>Hope you're doing well. I need your quick approval on the attached invoice from our new vendor. The payment is due today and I'm stuck in back-to-back meetings.<br><br>Can you approve the $8,500 payment and forward to accounting? The vendor is waiting.<br><br>Thanks!<br>Mike Johnson<br>Operations Manager",
+                    isThreat: true,
+                    explanation: "This appears to be a Business Email Compromise (BEC) attack. The attacker is impersonating a colleague to create urgency around a financial transaction. The pressure to act quickly and the lack of proper approval processes are red flags.",
+                    redFlagsInEmail: [0, 7]
+                },
+                {
+                    type: "Text Message",
+                    subject: "Package delivery notification",
+                    sender: "+1-855-123-4567",
+                    body: "UPS: Your package delivery failed. Due to incorrect address, please confirm your details to reschedule: http://ups-redelivery.info/track/AB123456",
+                    isThreat: true,
+                    explanation: "This is a smishing (SMS phishing) attack. The link domain 'ups-redelivery.info' is not UPS's official website. Legitimate delivery companies typically don't send links via text for address corrections.",
+                    redFlagsInEmail: [2, 8]
+                },
+                {
+                    type: "Email",
+                    subject: "Weekly team meeting - This Thursday",
+                    sender: "jennifer.smith@yourcompany.com",
+                    body: "Hi Team,<br><br>Just a reminder that our weekly standup meeting is scheduled for this Thursday at 10:00 AM in Conference Room B.<br><br>Agenda:<br>• Project status updates<br>• Q4 planning discussion<br>• New client onboarding process<br><br>Please come prepared with your updates. Let me know if you can't attend.<br><br>Best regards,<br>Jennifer Smith<br>Project Manager",
+                    isThreat: false,
+                    explanation: "This is a legitimate internal meeting reminder. It comes from an official company email, contains normal business content, and doesn't request any sensitive information or urgent financial action.",
+                    redFlagsInEmail: []
+                }
+            ],
+            level3: [
+                {
+                    type: "Voice Message Transcript",
+                    subject: "IRS Tax Investigation Notice",
+                    sender: "1-877-555-0143",
+                    body: "[AUTOMATED VOICE] This is an official notice from the Internal Revenue Service. A lawsuit has been filed against you for tax evasion. This is your final notice before legal action is taken. Press 1 to speak with an IRS agent immediately or call back at 1-877-555-0143. Failure to respond within 24 hours will result in arrest. This message is time sensitive.",
+                    isThreat: true,
+                    explanation: "This is a vishing (voice phishing) scam. The IRS never initiates contact through phone calls about tax issues, and they definitely don't threaten immediate arrest. Government agencies follow formal written procedures, not threatening phone calls.",
+                    redFlagsInEmail: [0, 1, 9]
+                },
+                {
+                    type: "Email",
+                    subject: "Re: Urgent wire transfer - CFO approval needed",
+                    sender: "robert.williams@yourcompany.com",
+                    body: "Sarah,<br><br>I'm currently traveling in London for the merger discussions. I need you to process an urgent wire transfer to our UK legal firm for $75,000 to finalize the acquisition paperwork.<br><br>Wire details:<br>Bank: Barclays Bank PLC<br>Account: 54789632<br>Swift: BARCGB22<br><br>This is confidential and time-sensitive. The deal closes tomorrow. Please process immediately and confirm.<br><br>R. Williams<br>CFO<br><br>Sent from my iPhone",
+                    isThreat: true,
+                    explanation: "This is a sophisticated CEO fraud/whaling attack. The attacker researches the company to create believable scenarios. The urgency, secrecy, and request for large wire transfer without proper verification procedures are major red flags.",
+                    redFlagsInEmail: [0, 7]
+                },
+                {
+                    type: "Email",
+                    subject: "Security incident report - Action required",
+                    sender: "it-security@yourcompany.com",
+                    body: "Dear Team,<br><br>Our security monitoring system detected unauthorized access attempts on several employee accounts last night. As a precautionary measure, please immediately:<br><br>1. Change your network password<br>2. Review recent email activity<br>3. Report any suspicious emails to IT<br><br>Password reset link: https://portal.yourcompany.com/reset<br><br>Contact IT Security at ext. 2847 with questions.<br><br>IT Security Team",
+                    isThreat: false,
+                    explanation: "This appears to be a legitimate security notice from the company's IT department. The email uses the correct internal domain, provides appropriate contact information, and the requested actions are standard security practices.",
+                    redFlagsInEmail: []
+                },
+                {
+                    type: "Text Message",
+                    subject: "Bank security alert",
+                    sender: "+1-888-555-0199",
+                    body: "SECURITY ALERT: Unusual activity detected on your Chase account. Someone attempted to withdraw $500 from ATM in Miami, FL. If this wasn't you, reply STOP. To verify, call 1-888-555-0199 or click: https://chase-security-verify.net/alert",
+                    isThreat: true,
+                    explanation: "This is a sophisticated smishing attack that creates fear about fraudulent activity. While banks do send security alerts, they would never ask you to click a link in a text message to verify your account. The domain 'chase-security-verify.net' is not Chase Bank's official website.",
+                    redFlagsInEmail: [0, 2, 8]
+                }
+            ]
+        };
+
+        // DOM Elements
+        const homeScreen = document.getElementById('home-screen');
+        const levelSelectScreen = document.getElementById('level-select-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startGameButton = document.getElementById('start-game-button');
+        const levelCards = document.querySelectorAll('.level-card');
+        const restartButton = document.getElementById('restart-button');
+        const contentCard = document.getElementById('content-card');
+        const cardType = document.getElementById('card-type');
+        const cardSubject = document.getElementById('card-subject');
+        const cardSender = document.getElementById('card-sender');
+        const cardBody = document.getElementById('card-body');
+        const scoreElement = document.getElementById('score');
+        const streakElement = document.getElementById('streak');
+        const roundElement = document.getElementById('round');
+        const totalRoundsElement = document.getElementById('total-rounds');
+        const endTitle = document.getElementById('end-title');
+        const endMessage = document.getElementById('end-message');
+        const dropZoneSafe = document.getElementById('drop-zone-safe');
+        const dropZoneThreat = document.getElementById('drop-zone-threat');
+        const backToLevelsButton = document.getElementById('back-to-levels-button');
+        const endBackToLevelsButton = document.getElementById('end-back-to-levels-button');
+        const backToHomeFromLevelsButton = document.getElementById('back-to-home-from-levels-button');
+        const backToHomeFromEndButton = document.getElementById('back-to-home-from-end-button');
+        const hintButton = document.getElementById('hint-button');
+        const hintsRemainingElement = document.getElementById('hints-remaining');
+        const timerFill = document.getElementById('timer-fill');
+        const timerText = document.getElementById('timer-text');
+        const feedbackSafe = document.getElementById('feedback-safe');
+        const feedbackThreat = document.getElementById('feedback-threat');
+        const finalScore = document.getElementById('final-score');
+        const finalAccuracy = document.getElementById('final-accuracy');
+        const maxStreakElement = document.getElementById('max-streak');
+        const endIcon = document.getElementById('end-icon');
+
+        // Functions
+        const showScreen = (screenId) => {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active-screen');
+            });
+            setTimeout(() => {
+                document.getElementById(screenId).classList.add('active-screen');
+            }, 100);
+        };
+
+        // Shows the result pop-up after an answer. Continue moves to the next round.
+        const showMessage = (title, message, isCorrect, redFlagsList, bonusScore) => {
+            clearInterval(timerInterval);
+            const modalWrapper = document.createElement('div');
+            modalWrapper.classList.add('modal-wrapper');
+
+            const alertBox = document.createElement('div');
+            alertBox.classList.add('alert-box');
+
+            let redFlagsHTML = '';
+            if (redFlagsList && redFlagsList.length > 0) {
+                const listItems = redFlagsList.map(flag => `<li class="mb-2 text-left">${flag}</li>`).join('');
+                redFlagsHTML = `<div class="hints-section"><h4 class="font-bold text-xl mb-4 text-emerald-300">🚩 Red Flags Identified:</h4><ul class="list-disc list-inside space-y-2 text-gray-200">${listItems}</ul></div>`;
+            }
+
+            let bonusMessage = '';
+            if (bonusScore > 0) {
+                bonusMessage = `<div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-4 mb-4">
+                    <p class="text-lg text-yellow-300 font-bold">🔥 Streak Bonus: +${bonusScore} points!</p>
+                </div>`;
+            }
+
+            const iconHTML = isCorrect
+                ? '<div class="w-16 h-16 mx-auto mb-4 bg-emerald-500 rounded-full flex items-center justify-center">✓</div>'
+                : '<div class="w-16 h-16 mx-auto mb-4 bg-red-500 rounded-full flex items-center justify-center">✗</div>';
+
+            alertBox.innerHTML = `
+                <button class="alert-close">×</button>
+                ${iconHTML}
+                <h3 class="text-3xl font-bold mb-4 ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${title}</h3>
+                <p class="text-gray-300 mb-6 leading-relaxed text-lg">${message}</p>
+                ${bonusMessage}
+                ${redFlagsHTML}
+                <button class="button button-primary close-button mt-6">Continue Challenge</button>
+            `;
+
+            modalWrapper.appendChild(alertBox);
+            document.body.appendChild(modalWrapper);
+
+            let closed = false;
+            const closeButtons = modalWrapper.querySelectorAll('.close-button, .alert-close');
+            closeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    if (closed) return;
+                    closed = true;
+                    document.body.removeChild(modalWrapper);
+                    currentRound++;
+                    loadRound();
+                });
+            });
+        };
+
+        // Hint pop-up: pauses the timer, and closing it resumes the SAME round.
+        const showHintMessage = (title, message, isGood) => {
+            clearInterval(timerInterval); // pause the timer
+
+            const modalWrapper = document.createElement('div');
+            modalWrapper.classList.add('modal-wrapper');
+
+            const alertBox = document.createElement('div');
+            alertBox.classList.add('alert-box');
+            alertBox.innerHTML = `
+                <button class="alert-close">×</button>
+                <h3 class="text-3xl font-bold mb-4 ${isGood ? 'text-yellow-300' : 'text-red-400'}">${title}</h3>
+                <p class="text-gray-300 mb-6 leading-relaxed text-lg">${message}</p>
+                <button class="button button-primary close-button mt-6">Back to the Message</button>
+            `;
+
+            modalWrapper.appendChild(alertBox);
+            document.body.appendChild(modalWrapper);
+
+            let closed = false;
+            modalWrapper.querySelectorAll('.close-button, .alert-close').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (closed) return;
+                    closed = true;
+                    document.body.removeChild(modalWrapper);
+                    resumeTimer(); // carry on with the time that was left
+                });
+            });
+        };
+
+        const showTimeoutMessage = () => {
+            clearInterval(timerInterval);
+            answerLocked = true;
+            const modalWrapper = document.createElement('div');
+            modalWrapper.classList.add('modal-wrapper');
+
+            const alertBox = document.createElement('div');
+            alertBox.classList.add('alert-box');
+
+            alertBox.innerHTML = `
+                <h3 class="text-3xl font-bold mb-4 text-yellow-400">⏰ Time's Up!</h3>
+                <p class="text-gray-300 mb-6 leading-relaxed text-lg">You ran out of time for this round. What would you like to do?</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-6">
+                    <button id="timeout-try-again" class="button button-primary">🔄 Try Again</button>
+                    <button id="timeout-continue" class="button button-secondary">➡️ Continue</button>
+                </div>
+            `;
+
+            modalWrapper.appendChild(alertBox);
+            document.body.appendChild(modalWrapper);
+
+            // "Try Again" reloads the same round
+            document.getElementById('timeout-try-again').addEventListener('click', () => {
+                document.body.removeChild(modalWrapper);
+                loadRound();
+            });
+
+            // "Continue" moves on to the next round
+            document.getElementById('timeout-continue').addEventListener('click', () => {
+                document.body.removeChild(modalWrapper);
+                currentRound++;
+                loadRound();
+            });
+        };
+
+        const tick = () => {
+            timeLeft--;
+            const percentage = (timeLeft / timeLimit) * 100;
+            timerFill.style.width = `${percentage}%`;
+            timerText.textContent = `${Math.max(timeLeft, 0)}s`;
+
+            if (timeLeft <= 5) {
+                timerFill.classList.add('danger');
+                timerText.classList.add('danger');
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                checkAnswer(null, true);
+            }
+        };
+
+        const startTimer = () => {
+            clearInterval(timerInterval);
+            timeLeft = timeLimit;
+            timerFill.style.width = '100%';
+            timerFill.classList.remove('danger');
+            timerText.classList.remove('danger');
+            timerText.textContent = `${timeLeft}s`;
+            timerInterval = setInterval(tick, 1000);
+        };
+
+        // Continue counting from the time that was left (used after a hint)
+        const resumeTimer = () => {
+            clearInterval(timerInterval);
+            if (timeLeft > 0) {
+                timerInterval = setInterval(tick, 1000);
+            }
+        };
+
+        const loadRound = () => {
+            if (currentRound >= totalRounds) {
+                endGame();
+                return;
+            }
+
+            answerLocked = false;
+            hideFeedback();
+
+            const scenario = currentLevelScenarios[currentRound];
+            cardType.textContent = scenario.type;
+            cardSubject.textContent = scenario.subject;
+            cardSender.textContent = `From: ${scenario.sender}`;
+            cardBody.innerHTML = scenario.body;
+            roundElement.textContent = currentRound + 1;
+
+            // Card animation
+            contentCard.style.transform = 'scale(0.9) translateY(20px)';
+            contentCard.style.opacity = '0.7';
+
+            setTimeout(() => {
+                contentCard.style.transform = 'scale(1) translateY(0)';
+                contentCard.style.opacity = '1';
+            }, 100);
+
+            startTimer();
+        };
+
+        const checkAnswer = (isThreat, isTimeout = false) => {
+            if (answerLocked && !isTimeout) return; // ignore a second click or drop
+            clearInterval(timerInterval);
+
+            // Handle timeout case separately and exit
+            if (isTimeout) {
+                currentStreak = 0;
+                streakElement.textContent = currentStreak;
+                showTimeoutMessage();
+                return;
+            }
+
+            answerLocked = true;
+
+            const scenario = currentLevelScenarios[currentRound];
+            const redFlagsToDisplay = scenario.redFlagsInEmail.map(index => redFlags[index]);
+
+            let bonusScore = 0;
+            let resultMessage = '';
+            let resultTitle = '';
+
+            if (isThreat === scenario.isThreat) {
+                resultTitle = "🎉 Correct!";
+                resultMessage = `Excellent work! ${scenario.explanation}`;
+                correctAnswers++;
+                currentStreak++;
+                if (currentStreak > maxStreak) maxStreak = currentStreak;
+                bonusScore = currentStreak > 1 ? currentStreak : 0;
+                score += 10 + bonusScore;
+                showFeedback(true, isThreat);
+
+                // Score animation
+                scoreElement.classList.add('animate-pulse-glow');
+                setTimeout(() => scoreElement.classList.remove('animate-pulse-glow'), 600);
+            } else {
+                resultTitle = "❌ Incorrect!";
+                resultMessage = `Not quite right. ${scenario.explanation}`;
+                currentStreak = 0;
+                showFeedback(false, isThreat);
+            }
+
+            scoreElement.textContent = score;
+            streakElement.textContent = currentStreak;
+
+            setTimeout(() => {
+                showMessage(resultTitle, resultMessage, isThreat === scenario.isThreat, redFlagsToDisplay, bonusScore);
+                hideFeedback();
+            }, 1200);
+        };
+
+        const showFeedback = (isCorrect, isThreat) => {
+            const feedbackElement = isThreat ? feedbackThreat : feedbackSafe;
+            feedbackElement.textContent = isCorrect ? '✓ Correct!' : '✗ Wrong!';
+            feedbackElement.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedbackElement.style.display = 'block';
+        };
+
+        const hideFeedback = () => {
+            feedbackSafe.style.display = 'none';
+            feedbackThreat.style.display = 'none';
+        };
+
+        const startLevel = (levelId) => {
+            currentLevelScenarios = levelScenarios[levelId];
+            totalRounds = currentLevelScenarios.length;
+            score = 0;
+            currentRound = 0;
+            currentStreak = 0;
+            maxStreak = 0;
+            correctAnswers = 0;
+            hintsRemaining = 3;
+            scoreElement.textContent = score;
+            totalRoundsElement.textContent = totalRounds;
+            streakElement.textContent = currentStreak;
+            hintsRemainingElement.textContent = hintsRemaining;
+            showScreen('game-screen');
+            setTimeout(() => loadRound(), 300);
+        };
+
+        const endGame = () => {
+            clearInterval(timerInterval);
+            const accuracy = totalRounds > 0 ? Math.round((correctAnswers / totalRounds) * 100) : 0;
+
+            // Update final stats
+            finalScore.textContent = score;
+            finalAccuracy.textContent = `${accuracy}%`;
+            maxStreakElement.textContent = maxStreak;
+
+            let resultMessage = '';
+            let resultTitle = '';
+            let iconHTML = '';
+
+            if (accuracy >= 90) {
+                resultTitle = "🏆 Cybersecurity Expert!";
+                resultMessage = "Outstanding! You've demonstrated exceptional ability to identify phishing attempts. Your vigilant approach keeps you safe online.";
+                iconHTML = '<div class="text-6xl">🏆</div>';
+            } else if (accuracy >= 75) {
+                resultTitle = "🛡️ Security Conscious!";
+                resultMessage = "Great job! You're developing strong cybersecurity instincts. With a bit more practice, you'll be a true expert.";
+                iconHTML = '<div class="text-6xl">🛡️</div>';
+            } else if (accuracy >= 50) {
+                resultTitle = "📚 Keep Learning!";
+                resultMessage = "You're on the right track! Cybersecurity takes practice. Review the red flags and try again to improve your skills.";
+                iconHTML = '<div class="text-6xl">📚</div>';
+            } else {
+                resultTitle = "🎯 Practice Makes Perfect!";
+                resultMessage = "Phishing detection is challenging! Don't worry - even experts continue learning. Review the examples and try again.";
+                iconHTML = '<div class="text-6xl">🎯</div>';
+            }
+
+            endIcon.innerHTML = iconHTML;
+            endTitle.textContent = resultTitle;
+            endMessage.textContent = resultMessage;
+            showScreen('end-screen');
+        };
+
+        const showHint = () => {
+            if (answerLocked) return; // no hints while an answer is being processed
+            if (hintsRemaining > 0) {
+                const scenario = currentLevelScenarios[currentRound];
+                hintsRemaining--;
+                hintsRemainingElement.textContent = hintsRemaining;
+
+                if (scenario.redFlagsInEmail.length > 0) {
+                    const randomFlagIndex = scenario.redFlagsInEmail[Math.floor(Math.random() * scenario.redFlagsInEmail.length)];
+                    const hintText = redFlags[randomFlagIndex];
+
+                    // Highlight suspicious words in the message
+                    const suspiciousTerms = ['urgent', 'immediately', 'click here', 'verify', 'suspended', 'expires', 'winner', 'congratulations'];
+                    let updatedBody = cardBody.innerHTML;
+
+                    suspiciousTerms.forEach(term => {
+                        const regex = new RegExp(`\\b${term}\\b`, 'gi');
+                        updatedBody = updatedBody.replace(regex, `<span class="hint-flag">${term}</span>`);
+                    });
+
+                    cardBody.innerHTML = updatedBody;
+
+                    showHintMessage('💡 Hint', `Look for this red flag: "${hintText}"`, true);
+                } else {
+                    showHintMessage('✅ No Red Flags', 'This communication appears legitimate. No major warning signs detected.', true);
+                }
+            } else {
+                showHintMessage('🚫 No Hints Available', 'You\'ve used all available hints for this level. Trust your instincts!', false);
+            }
+        };
+
+        // Drag and drop with visual feedback
+        contentCard.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', 'card');
+            e.dataTransfer.effectAllowed = 'move';
+            contentCard.style.opacity = '0.6';
+            contentCard.style.transform = 'rotate(5deg)';
+        });
+
+        contentCard.addEventListener('dragend', () => {
+            contentCard.style.opacity = '1';
+            contentCard.style.transform = 'rotate(0deg)';
+        });
+
+        [dropZoneSafe, dropZoneThreat].forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('hover');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('hover');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('hover');
+                const isThreat = zone.id === 'drop-zone-threat';
+                checkAnswer(isThreat);
+            });
+        });
+
+        // Click support for touch screens
+        [dropZoneSafe, dropZoneThreat].forEach(zone => {
+            zone.addEventListener('click', () => {
+                const isThreat = zone.id === 'drop-zone-threat';
+                checkAnswer(isThreat);
+            });
+        });
+
+        // Event listeners
+        startGameButton.addEventListener('click', () => {
+            startGameButton.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                startGameButton.style.transform = 'scale(1)';
+                showScreen('level-select-screen');
+            }, 150);
+        });
+
+        restartButton.addEventListener('click', () => showScreen('level-select-screen'));
+
+        levelCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const levelId = card.dataset.level;
+                card.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    card.style.transform = '';
+                    startLevel(levelId);
+                }, 100);
+            });
+        });
+
+        // Leaving the game screen must also stop the timer
+        const leaveTo = (screenId) => {
+            clearInterval(timerInterval);
+            showScreen(screenId);
+        };
+
+        backToLevelsButton.addEventListener('click', () => leaveTo('level-select-screen'));
+        endBackToLevelsButton.addEventListener('click', () => leaveTo('level-select-screen'));
+        backToHomeFromLevelsButton.addEventListener('click', () => leaveTo('home-screen'));
+        backToHomeFromEndButton.addEventListener('click', () => leaveTo('home-screen'));
+        hintButton.addEventListener('click', showHint);
+
+        // Start on the home screen
+        showScreen('home-screen');
+    });
+</script>
+</body>
+</html>
